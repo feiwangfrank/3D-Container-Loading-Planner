@@ -1,0 +1,6 @@
+{
+  "name": "3D Container Loading Planner",
+  "description": "An interactive 3D container loading calculator and planner to optimize cargo packing, visualize 3D box placement, and calculate volume utilization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
