@@ -111,7 +111,11 @@ export default function AnalyticsPanel({
         <div className="p-3 bg-bg-dark rounded-lg border border-white/10">
           <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest mb-1">Loaded Cartons</div>
           <div className="text-sm font-bold text-white font-mono">
-            {result.placedBoxes.length} <span className="text-xs font-semibold text-white/40">/ {boxTypes.reduce((a, b) => a + b.quantity, 0)}</span>
+            {result.placedBoxes.length} {boxTypes.some(b => b.quantity === 0) ? (
+              <span className="text-[11px] font-semibold text-white/40">loaded (Auto-Optimal)</span>
+            ) : (
+              <span className="text-xs font-semibold text-white/40">/ {boxTypes.reduce((a, b) => a + b.quantity, 0)}</span>
+            )}
           </div>
           <div className="text-[10px] text-accent-green font-bold uppercase tracking-wider mt-1">
             {result.unplacedBoxes.length === 0 ? '✓ 100% Load factor' : `⚠ ${result.unplacedBoxes.reduce((a, b) => a + b.count, 0)} unplaced`}

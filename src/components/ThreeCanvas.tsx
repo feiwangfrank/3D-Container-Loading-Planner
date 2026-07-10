@@ -139,7 +139,8 @@ export default function ThreeCanvas({
       color: 0x334155,
       transparent: true,
       opacity: 0.03,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      depthWrite: false
     });
     const containerMesh = new THREE.Mesh(containerGeom, containerMat);
     scene.add(containerMesh);
@@ -174,8 +175,8 @@ export default function ThreeCanvas({
 
       // Determine colors and transparency based on visualizationMode
       let colorStr = box.color;
-      let opacity = 0.85;
-      let transparent = true;
+      let opacity = 1.0;
+      let transparent = false;
 
       if (visualizationMode === 'stepColor') {
         // Color based on step loading sequence
@@ -186,16 +187,18 @@ export default function ThreeCanvas({
       }
 
       if (visualizationMode === 'transparent') {
+        transparent = true;
         opacity = 0.45;
       } else if (visualizationMode === 'xray') {
-        // Python Mode: Outer boxes are green shell (0.45 opacity), inner boxes are blue translucent (0.1 opacity)
-        const isOuter = isOuterBox(box, placedBoxes, 0, 0, 0);
+        transparent = true;
+        // Python Mode: Outer boxes are green shell (0.45 opacity), inner boxes are blue translucent (0.15 opacity)
+        const isOuter = isOuterBox(box, visibleBoxes, 0, 0, 0);
         if (isOuter) {
           colorStr = '#10b981'; // Green
           opacity = 0.45;
         } else {
           colorStr = '#3b82f6'; // Blue
-          opacity = 0.1;
+          opacity = 0.15;
         }
       }
 
@@ -203,6 +206,7 @@ export default function ThreeCanvas({
       const isSelected = selectedBoxId === box.id;
       if (isSelected) {
         colorStr = '#eab308'; // Highlight selected with Bright Yellow
+        transparent = true;
         opacity = 0.95;
       }
 
@@ -212,6 +216,7 @@ export default function ThreeCanvas({
         opacity: opacity,
         shininess: 40,
         specular: 0x333333,
+        depthWrite: opacity > 0.8, // Only write to depth if mostly opaque to prevent sorting glitches on transparent styles
       });
 
       const mesh = new THREE.Mesh(boxGeom, material);
@@ -230,6 +235,7 @@ export default function ThreeCanvas({
 
       // Set box absolute coordinates in 3D scene (x=length, y=height, z=width)
       group.position.set(box.x, box.z, box.y);
+      group.renderOrder = box.step; // Ensure stable, deterministic rendering order to prevent rotation glitches
 
       scene.add(group);
       boxMeshes.set(box.id, group);

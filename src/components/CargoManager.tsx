@@ -231,10 +231,15 @@ export default function CargoManager({
                 <label className="text-[10px] font-bold text-white/40 uppercase tracking-wider block mb-1">Quantity (pcs)</label>
                 <input
                   type="number"
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-                  className="w-full bg-bg-panel border border-white/10 rounded px-2 py-1 font-mono text-xs text-white focus:outline-none focus:border-accent-green"
+                  value={quantity === 0 ? '' : quantity}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuantity(val === '' ? 0 : Math.max(0, parseInt(val, 10)));
+                  }}
+                  placeholder="Auto (Optimal)"
+                  className="w-full bg-bg-panel border border-white/10 rounded px-2 py-1 font-mono text-xs text-white focus:outline-none focus:border-accent-green placeholder-white/20"
                   id="form-cargo-qty"
+                  title="Leave empty or enter 0 to auto-calculate the optimal maximum count that fits"
                 />
               </div>
               <div>
@@ -336,7 +341,7 @@ export default function CargoManager({
                   <h4 className="text-xs font-bold text-white mb-0.5">{b.name}</h4>
                   <div className="font-mono text-[10px] text-white/50 space-y-0.5 leading-none">
                     <div>
-                      Dim: <span className="text-white/80 font-semibold">{b.length}×{b.width}×{b.height} cm</span> | Qty: <span className="text-accent-green font-bold">{b.quantity} pcs</span>
+                      Dim: <span className="text-white/80 font-semibold">{b.length}×{b.width}×{b.height} cm</span> | Qty: <span className="text-accent-green font-bold">{b.quantity > 0 ? `${b.quantity} pcs` : 'Auto (Optimal)'}</span>
                     </div>
                     <div className="opacity-75">
                       Wt: {b.weight} kg | Vol: {((b.length * b.width * b.height) / 1000).toFixed(1)} L

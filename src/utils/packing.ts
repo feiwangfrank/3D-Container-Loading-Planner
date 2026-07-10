@@ -5,8 +5,29 @@ import { Container, BoxType, PlacedBox, PackingResult } from '../types';
  * Supports homogeneous grid optimization and heterogeneous 3D bin packing.
  */
 export function packContainer(container: Container, boxes: BoxType[]): PackingResult {
+  const containerVol = container.length * container.width * container.height;
+  
+  // Process boxes: if quantity is 0, undefined, null, or NaN, calculate the optimal quantity (max possible by volume)
+  const processedBoxes = boxes.map(b => {
+    const q = b.quantity;
+    if (q === undefined || q === null || q <= 0 || isNaN(q)) {
+      const boxVol = b.length * b.width * b.height;
+      const maxPossible = Math.floor(containerVol / boxVol);
+      return {
+        ...b,
+        quantity: maxPossible,
+        isOptimal: true
+      };
+    }
+    return {
+      ...b,
+      quantity: q,
+      isOptimal: false
+    };
+  });
+
   // Filter box types that have positive quantities
-  const activeBoxes = boxes.filter(b => b.quantity > 0);
+  const activeBoxes = processedBoxes.filter(b => b.quantity > 0);
   if (activeBoxes.length === 0) {
     return {
       placedBoxes: [],
@@ -128,7 +149,7 @@ function packHomogeneous(container: Container, box: BoxType): PackingResult {
     }
 
     const unplacedCount = box.quantity - count;
-    const unplacedBoxes = unplacedCount > 0 ? [{ boxTypeId: box.id, name: box.name, count: unplacedCount }] : [];
+    const unplacedBoxes = (box as any).isOptimal ? [] : (unplacedCount > 0 ? [{ boxTypeId: box.id, name: box.name, count: unplacedCount }] : []);
 
     const result: PackingResult = {
       placedBoxes,
@@ -151,7 +172,7 @@ function packHomogeneous(container: Container, box: BoxType): PackingResult {
   // Return empty result if nothing fits
   return {
     placedBoxes: [],
-    unplacedBoxes: [{ boxTypeId: box.id, name: box.name, count: box.quantity }],
+    unplacedBoxes: (box as any).isOptimal ? [] : [{ boxTypeId: box.id, name: box.name, count: box.quantity }],
     totalVolumeUsed: 0,
     totalWeight: 0,
     volumeUtilization: 0,
@@ -335,7 +356,7 @@ function packHeterogeneous(container: Container, boxTypes: BoxType[]): PackingRe
   unplacedMap.forEach((count, boxTypeId) => {
     if (count > 0) {
       const box = boxTypes.find(bt => bt.id === boxTypeId);
-      if (box) {
+      if (box && !(box as any).isOptimal) {
         unplacedBoxes.push({ boxTypeId, name: box.name, count });
       }
     }

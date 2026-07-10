@@ -239,7 +239,11 @@ export default function App() {
           <div className="p-4 bg-bg-panel border border-white/10 rounded-xl shadow-lg">
             <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Load Completeness</div>
             <div className="text-xl font-extrabold text-white font-mono">
-              {packingResult.placedBoxes.length} <span className="text-xs font-normal text-white/40">/ {boxes.reduce((a, b) => a + b.quantity, 0)} pcs</span>
+              {packingResult.placedBoxes.length} {boxes.some(b => b.quantity === 0) ? (
+                <span className="text-xs font-normal text-white/45">pcs (Auto-Optimal)</span>
+              ) : (
+                <span className="text-xs font-normal text-white/40">/ {boxes.reduce((a, b) => a + b.quantity, 0)} pcs</span>
+              )}
             </div>
             <p className="text-[10px] text-white/50 mt-1.5">
               {packingResult.unplacedBoxes.length === 0 ? '✓ All cargo placed successfully' : `⚠ ${packingResult.unplacedBoxes.reduce((a, b) => a + b.count, 0)} boxes bypassed`}
